@@ -97,14 +97,16 @@ Each step is one upstream `on_step()` call. DD and FD prefixes can occupy
 their own rows. For `DD 21 34 12`, the prefix row ends at PC 1 with 4
 T-states, and the next row ends at PC 4 with 14 cumulative T-states.
 Main page-select outputs, scanner CTC vector/reset programming and early PIO
-control programming are handled. The trace ends at other I/O, CTC timing
+control programming and selected LCD commands and DDRAM writes are handled. The trace ends at other I/O, CTC timing
 activation, PIO mode selection or interrupt enable, access outside mapped main
-ROM/RAM, HALT or 256 steps per CPU. An unmodelled port row records the partial
+ROM/RAM, HALT or the configured limit (default 256 steps per CPU). An unmodelled port row records the partial
 step with no final program counter. The appended CSV field `memory_address`
 records the translated physical address for `unmodelled_memory_read` and
 `unmodelled_memory_write`. Port rows leave it empty. Earlier memory writes in
 an interrupted instruction may already have happened. Addresses are printed
 in decimal.
+
+## Historical stops before extended tracing
 
 Two local runs with Main 2.3 and Scanner 3.1 yielded identical traces. Main
 reached the 256-step limit at PC 0x000D. Scanner reached an output to port
@@ -127,12 +129,24 @@ that first output and now reaches step 110, output 0CBE, with
 Other IC47 strobes and overlapping chip selects also stop with explicit events. PIO modes, data
 transfers, readback and interrupt service are not implemented.
 
+Display control and DDRAM support subsequently passed steps 110 and 129.
+See [LCD programming](LCD_FUNCTION_PROGRAMMING.md).
+
+## Extended startup baseline
+
 Pass `--max-steps N` to the wrapper or native runner to set a limit
 of 1–1,000,000 steps per CPU. The default is 256. The wrapper retains its
 10-second timeout, so use local CSV redirection for long runs.
 
-With a 65,536-step cap, two identical local Main 2.3 / Scanner 3.1 traces
-reached new boundaries. The main CPU stopped at step 2063, PC 003B,
-writing CA06 (low byte 06, SCN2651 in the reference map). The scanner
-stopped at step 1409, PC 0546, writing FFB0 (IC47 Q0 / -SCWL0.D).
-These are independent CPU traces.
+Repeat the wrapper command above twice with `--max-steps 65536` and
+different output filenames. Compare complete CSV files byte for byte.
+At db0dd4c, Main 2.3 / Scanner 3.1 produced identical runs.
+
+| CPU | Step | PC before (hex) | T-states | Output port (hex) | Event |
+| --- | ---: | --- | ---: | --- | --- |
+| Main | 2063 | 003B | 43121 | CA06 | `unmodelled_out` |
+| Scanner | 1409 | 0546 | 21951 | FFB0 | `unmodelled_scanner_strobe` |
+
+Main low byte 06 maps to SCN2651 in the reference map. Scanner selects
+IC47 Q0 / -SCWL0.D. These are partial steps with independent CPU clocks.
+The CSV uses decimal values for PC and port. Keep traces private.
