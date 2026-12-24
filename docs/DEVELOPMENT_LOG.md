@@ -1,5 +1,32 @@
 # Development log
 
+## DEV-0015 — 2026-12-24 — Startup audit at db0dd4c
+
+Reviewed trace dispatch, step limits and scanner selection against the
+documentation. Rebuilt Debug and Release locally. Both passed 39/39 CTest
+cases. Two verified extended Debug runs matched byte for byte and reproduced
+both stops from #26. See the [baseline](LOCAL_INPUTS.md#extended-startup-baseline).
+The previous roadmap still prioritized LCD commands despite the scanner
+reaching Q0. Updated the [work order](ROADMAP.md). No runtime changes,
+hardware validation or simultaneous CPU execution in this audit.
+
+## DEV-0014 — 2026-11-23 — Extended trace (#26)
+
+Both entry points accept a per-CPU step budget. The default masked the
+first unsupported main and scanner writes. A 65,536-step budget exposed
+CA06 and FFB0 respectively. The wrapper still enforces a ten-second timeout.
+
+## DEV-0013 — 2026-11-21 — LCD character memory (#25)
+
+Added DDRAM writes, address selection and non-shifting entry modes. Scanner
+passed step 129 and reached the default limit at PC 072F. See the
+[LCD model](LCD_FUNCTION_PROGRAMMING.md) for timing assumptions.
+
+## DEV-0012 — 2026-11-17 — LCD display control (#24)
+
+Added display, cursor and blink control. Scanner passed command 0C at step
+110 and reached the first unsupported character write at step 129.
+
 ## DEV-0011 — 2026-11-14 — LCD function programming
 
 Traced +SCBVD.D to the left-panel LCD enable, SA0 to register select, and

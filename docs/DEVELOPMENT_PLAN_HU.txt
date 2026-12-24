@@ -16,6 +16,25 @@ ellenőrizni kell a kiválasztott commitot, a tényleges fájllicencet és a
 függőségeket.
 
 
+Aktuális kiegészítés – 2026-12-24
+Az alábbi 0.1.0 terv és a 9. fejezet az induláskori állapotot őrzi.
+A folyamatos napló a DEVELOPMENT_LOG.md, a munkasorrend a ROADMAP.md.
+
+A két Z80 még külön fut. A 256 lépéses alapbeállítás mindkét processzort
+a következő ismeretlen művelet előtt leállítja. A hosszabb mérés részletei
+a LOCAL_INPUTS.md fájlban találhatók.
+
+  1. A scanner FFB0 írásánál ellenőrizni kell a panel kapcsolását és
+     az adatokat tároló áramkört. A címdekódolás már tesztelt.
+  2. A main CA06 írásánál az SCN2651 regiszterkiválasztását kell igazolni.
+  3. Mindkét módosítás után két azonos mérés szükséges. Ha a továbblépés
+     időzítéstől vagy a másik CPU-tól függ, a közös ütemezés következik.
+  4. A lemezes rendszerindítás és a mintamemória ellenőrzése után először
+     egyetlen szólamot kell tesztelni, majd minimális VST3-mal a REAPER
+     MIDI-vezérlését és hangkimenetét. A tesztmintás próba önmagában még
+     nem igazolja a firmware-rel működő hangszert.
+
+
 1. A PROJEKT CÉLJA
 -----------------
 Olyan natív C++ hangszerszoftver fejlesztése, amely az 1984-es E-mu Emulator II

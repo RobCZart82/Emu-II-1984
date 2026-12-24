@@ -70,3 +70,9 @@ This was the decoder-only boundary. CN3.25 has since been traced to the LCD
 enable input, and [function programming](LCD_FUNCTION_PROGRAMMING.md) now
 passes step 76 and reaches the next LCD command at step 110. Power-up and
 electrical timing remain unverified; no firmware boot or audio is claimed.
+
+## Current extended trace
+
+With display control and DDRAM writes implemented, the scanner passes
+steps 110 and 129. The [extended run](LOCAL_INPUTS.md#extended-startup-baseline)
+stops at step 1409 on FFB0 (IC47 Q0).

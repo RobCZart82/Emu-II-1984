@@ -91,3 +91,9 @@ data-write guard is 164 T-states, including 4 microseconds for address update
 
 Two repeated verified local ROM traces pass the data write at scanner step
 129 and reach the 256-step limit at PC 072F (2997 T-states).
+
+## Current extended trace
+
+With display control and DDRAM writes implemented, the scanner passes
+steps 110 and 129. The [extended run](LOCAL_INPUTS.md#extended-startup-baseline)
+stops at step 1409 on FFB0 (IC47 Q0).
