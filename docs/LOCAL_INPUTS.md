@@ -150,3 +150,10 @@ At db0dd4c, Main 2.3 / Scanner 3.1 produced identical runs.
 Main low byte 06 maps to SCN2651 in the reference map. Scanner selects
 IC47 Q0 / -SCWL0.D. These are partial steps with independent CPU clocks.
 The CSV uses decimal values for PC and port. Keep traces private.
+
+## Panel result
+
+Repeating the same extended run twice after panel support produced identical
+CSV files. Main was unchanged. Scanner completed FFB0 at step 1409 and
+stopped at step 1432, PC 0580, T-state 22203, port 7DEC (hex PC and port),
+with `unmodelled_ctc_timing`.

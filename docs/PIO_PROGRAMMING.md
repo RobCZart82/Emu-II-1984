@@ -46,8 +46,8 @@ commands, including all values of ignored bits 5-4, return
 or direction bytes take precedence and are not rejected as mode commands.
 The trace retains its generic `unmodelled_out` boundary for this request.
 
-## Current extended trace
+## Before panel support
 
 With display control and DDRAM writes implemented, the scanner passes
 steps 110 and 129. The [extended run](LOCAL_INPUTS.md#extended-startup-baseline)
-stops at step 1409 on FFB0 (IC47 Q0).
+stopped at step 1409 on FFB0 (IC47 Q0). See the [panel result](LOCAL_INPUTS.md#panel-result).

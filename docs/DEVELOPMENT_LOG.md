@@ -1,5 +1,13 @@
 # Development log
 
+## DEV-0016 — 2026-12-25 — Left panel output registers
+
+Traced Q0, Q1 and Q5 to IC1, IC3 and IC2 respectively. Added independent
+state, alias and overlap tests. Debug and Release passed 40/40 locally.
+Two extended runs matched. Main and scanner steps through scanner 1408
+are unchanged from the prior CSV. See [measurements](LOCAL_INPUTS.md#panel-result).
+Next verify main serial selection and scanner CTC trigger wiring.
+
 ## DEV-0015 — 2026-12-24 — Startup audit at db0dd4c
 
 Reviewed trace dispatch, step limits and scanner selection against the
