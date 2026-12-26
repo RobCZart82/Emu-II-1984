@@ -31,3 +31,7 @@ at the same step limit. This is progress through isolated initialization.
 Tests cover vector masking, all four channels, constant precedence and range,
 reset, invalid indices, all eight channel-zero mirrors, timing activation,
 unsupported reads and adjacent PIO accesses. CI uses synthetic programs.
+
+After panel support the [extended run](LOCAL_INPUTS.md#panel-result)
+reaches channel 0 at 7DEC. Verify the trigger source and prescaler timing
+before advancing past this point.

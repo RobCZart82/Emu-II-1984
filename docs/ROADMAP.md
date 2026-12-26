@@ -21,12 +21,10 @@ two step counts cannot establish which device acts first on real hardware.
 
 ### M1 work in order
 
-1. **Scanner panel write (FFB0).** Start here because the [decoder](SCANNER_IO.md)
-   already isolates IC47 Q0. Follow -SCWL0.D through CN3 to the receiving
-   circuit. Verify board revision, latch edge, bit order and polarity before
-   storing state. Test consecutive writes, aliases, reads and overlapping
-   selects. Only a verified single selection may update the latch. Leave
-   unverified operations explicit. No graphical panel is needed.
+1. **Panel register writes implemented.** The [panel model](SCANNER_IO.md)
+   passes FFB0. The scanner now needs [CTC timing](CTC_PROGRAMMING.md)
+   at step 1432. Keep that stop until clock and trigger behaviour are
+   verified. Investigate the independent main write next.
 2. **Main serial interface (CA06).** The [reference map](HARDWARE_MAP.md)
    suggests SCN2651. Verify chip select and register wiring against schematics
    and the device manual. Test reset and register sequencing with synthetic

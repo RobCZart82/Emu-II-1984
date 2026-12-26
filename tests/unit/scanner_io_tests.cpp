@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+#include "core/devices/panel_outputs.hpp"
 #include "core/scanner_io.hpp"
 #include <catch2/catch_test_macros.hpp>
 #include <array>
@@ -47,4 +48,24 @@ TEST_CASE("Scanner ordinary device windows and BE strobe remain distinct") {
         REQUIRE_FALSE(selected.overlaps());
     }
     REQUIRE_FALSE(emu::decode_scanner_io(0xfffe).strobe.has_value());
+}
+
+TEST_CASE("Panel writes capture only wired bits on independent strobe releases") {
+    emu::PanelOutputs panel;
+    REQUIRE_FALSE(panel.ic1);
+    REQUIRE_FALSE(panel.ic2);
+    REQUIRE_FALSE(panel.ic3);
+    REQUIRE(panel.write(emu::decode_scanner_io(0xffb0), 0xff));
+    REQUIRE(panel.ic1 == 0xff);
+    REQUIRE_FALSE(panel.ic2);
+    REQUIRE_FALSE(panel.ic3);
+    REQUIRE(panel.write(emu::decode_scanner_io(0x33), 0xc5));
+    REQUIRE(panel.write(emu::decode_scanner_io(0xbb), 0xfe));
+    REQUIRE(panel.write(emu::decode_scanner_io(0x31), 0x80));
+    for (auto port : {0x00, 0x10, 0x22, 0x1a, 0x34, 0x3e, 0x70}) {
+        REQUIRE_FALSE(panel.write(emu::decode_scanner_io(static_cast<std::uint16_t>(port)), 0));
+    }
+    REQUIRE(panel.ic1 == 0x80);
+    REQUIRE(panel.ic2 == 0x3e);
+    REQUIRE(panel.ic3 == 5);
 }

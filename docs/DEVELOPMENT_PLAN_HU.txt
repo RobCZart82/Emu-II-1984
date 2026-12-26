@@ -24,8 +24,8 @@ A két Z80 még külön fut. A 256 lépéses alapbeállítás mindkét processzo
 a következő ismeretlen művelet előtt leállítja. A hosszabb mérés részletei
 a LOCAL_INPUTS.md fájlban találhatók.
 
-  1. A scanner FFB0 írásánál ellenőrizni kell a panel kapcsolását és
-     az adatokat tároló áramkört. A címdekódolás már tesztelt.
+  1. 2026-12-25 – A három panelregiszter írása elkészült. Az FFB0 írás
+     sikeres, a scanner az 1432. lépésben a CTC időzítésére vár (7DEC).
   2. A main CA06 írásánál az SCN2651 regiszterkiválasztását kell igazolni.
   3. Mindkét módosítás után két azonos mérés szükséges. Ha a továbblépés
      időzítéstől vagy a másik CPU-tól függ, a közös ütemezés következik.

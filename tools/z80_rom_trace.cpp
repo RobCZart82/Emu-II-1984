@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "core/main_memory.hpp"
+#include "core/devices/panel_outputs.hpp"
 #include "core/devices/ctc_programming.hpp"
 #include "core/devices/pio_programming.hpp"
 #include "core/devices/lcd_function_programming.hpp"
@@ -61,6 +62,8 @@ public:
             const auto selected = scanner_selection(static_cast<std::uint16_t>(port));
             if (selected.strobe == emu::ScannerStrobe::bvd)
                 throw UnmodelledPort{"lcd_bus_read", static_cast<std::uint16_t>(port)};
+            if (selected.strobe)
+                throw UnmodelledPort{"scanner_strobe", static_cast<std::uint16_t>(port)};
         }
         throw UnmodelledPort{"in", static_cast<std::uint16_t>(port)};
     }
@@ -85,6 +88,9 @@ public:
                     : result == Result::requires_data ? "lcd_data" : "lcd_command";
                 throw UnmodelledPort{boundary, static_cast<std::uint16_t>(port)};
             }
+            if (panel_.write(selected, static_cast<std::uint8_t>(value))) return;
+            if (selected.strobe)
+                throw UnmodelledPort{"scanner_strobe", static_cast<std::uint16_t>(port)};
             if (selected.pio && (port & 1u) != 0) {
                 // Alternate wiring: bit 1 selects A/B, bit 0 control/data.
                 const auto result = pio_.write_control(static_cast<unsigned>((port >> 1) & 1u),
@@ -116,9 +122,6 @@ private:
         const auto selected = emu::decode_scanner_io(port);
         // Stop before applying any single-device side effect on overlapping selects.
         if (selected.overlaps()) throw UnmodelledPort{"scanner_overlap", port};
-        if (selected.strobe && *selected.strobe != emu::ScannerStrobe::bvd) {
-            throw UnmodelledPort{"scanner_strobe", port};
-        }
         return selected;
     }
 
@@ -130,6 +133,7 @@ private:
     }
 
     Memory& memory_;
+    emu::PanelOutputs panel_;
     emu::CtcProgramming ctc_;
     emu::PioProgramming pio_;
     emu::LcdFunctionProgramming lcd_;

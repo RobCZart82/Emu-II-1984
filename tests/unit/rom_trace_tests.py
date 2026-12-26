@@ -141,7 +141,7 @@ for output in range(8):
             result = subprocess.run(command, input=b'\x76' + bytes(8191) + code.ljust(8192, b'\0'),
                                     capture_output=True, check=True)
             trace = list(csv.DictReader(io.StringIO(result.stdout.decode('ascii'))))
-            if output == 7 and opcode == 0xd3 and not (port & 1):
+            if opcode == 0xd3 and (output in (0, 1, 5) or (output == 7 and not (port & 1))):
                 check(trace[-1]['event'] == 'halt' and trace[-1]['step'] == '3', trace)
             else:
                 event = 'unmodelled_scanner_strobe'

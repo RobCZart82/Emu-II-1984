@@ -53,7 +53,7 @@ path. Do not replace overlaps with a priority decoder.
 The trace checks overlaps before invoking any device programming method.
 Overlaps stop as `unmodelled_scanner_overlap`. A sole Q7 output now reaches
 the [LCD function front end](LCD_FUNCTION_PROGRAMMING.md);
-Q7 inputs stop because the peripheral is write-only. Other sole IC47 outputs stop as
+Q7 inputs stop because the peripheral is write-only. Q0, Q1 and Q5 writes update the panel. Other sole IC47 outputs stop as
 `unmodelled_scanner_strobe`. IC47 decodes either ordinary I/O cycle; a CPU
 read does not make the LCD
 readable because its R/W pin is grounded. Existing PIO/CTC handling is
@@ -71,8 +71,26 @@ enable input, and [function programming](LCD_FUNCTION_PROGRAMMING.md) now
 passes step 76 and reaches the next LCD command at step 110. Power-up and
 electrical timing remain unverified; no firmware boot or audio is claimed.
 
-## Current extended trace
+## Before panel support
 
 With display control and DDRAM writes implemented, the scanner passes
 steps 110 and 129. The [extended run](LOCAL_INPUTS.md#extended-startup-baseline)
-stops at step 1409 on FFB0 (IC47 Q0).
+stopped at step 1409 on FFB0 (IC47 Q0). See the [panel result](LOCAL_INPUTS.md#panel-result).
+
+## Left panel outputs
+
+S-6149-001 sheet 7-6 connects to S-6153-001 rev 1.A sheet 7-3 (PDF
+page 4). Each active-low strobe clocks a positive-edge register at release.
+See TI [74LS273](https://www.ti.com/product/SN74LS273) and
+[74LS174](https://www.ti.com/product/SN74LS174). Clear inputs are tied high.
+
+| Strobe | CN3 pin | Register | Data in ascending output order |
+| --- | ---: | --- | --- |
+| Q0 | 28 | IC1 74LS273 | SDB0–7 to CN1 pins 16 down to 9 |
+| Q1 | 27 | IC3 74LS174 | SDB0–5 |
+| Q5 | 26 | IC2 74LS174 | SDB0–5 |
+
+The model records raw levels, initially unknown. Direct LEDs wired to +5 V
+through resistors light on low outputs. No downstream CN1 behaviour is
+assumed. One isolated OUT represents a full pulse with stable data. Reads
+still stop because the data bus value is unknown. Timing is unverified.
