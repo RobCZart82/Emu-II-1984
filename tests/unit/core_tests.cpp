@@ -66,3 +66,12 @@ TEST_CASE("All scanner addresses preserve ROM and RAM alias boundaries") {
     REQUIRE_THROWS_AS(memory.load_rom(oversized), std::invalid_argument);
     REQUIRE(memory.read(8191) == rom.back());
 }
+
+TEST_CASE("Media extensions require a basename on both path styles") {
+    using enum emu::FormatHint;
+    REQUIRE(emu::format_hint(".img", 573440) == unknown);
+    REQUIRE(emu::format_hint("folder/.img", 573440) == unknown);
+    REQUIRE(emu::format_hint("folder\\.img", 573440) == unknown);
+    REQUIRE(emu::format_hint(".disk.img", 573440) == raw_disk);
+    REQUIRE(emu::format_hint("disk.IMG", 573440) == raw_disk);
+}

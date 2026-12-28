@@ -144,7 +144,7 @@ class InputInspectorTests(unittest.TestCase):
             self.assertEqual(len(list(Path(directory).iterdir())), 1)
 
     def test_windows_absolute_archive_paths_are_rejected(self):
-        names = ['C:/outside.bin', r'D:\outside.bin',
+        names = ['C:relative.bin', 'C:/outside.bin', r'D:\outside.bin',
                  '//server/share/file.bin', r'\\other-server\share\file.bin']
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'windows-paths.zip'
@@ -159,6 +159,38 @@ class InputInspectorTests(unittest.TestCase):
                 self.assertNotIn('sha256', record)
             self.assertEqual(records[-1]['errors'], [])
             self.assertIn('sha256', records[-1])
+
+    def test_directory_payload_is_reported_and_scan_continues(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'entries.zip'
+            with zipfile.ZipFile(path, 'w') as archive:
+                archive.writestr('folder/', b'example')
+                archive.writestr('folder/valid.bin', b'valid')
+            report = inspector.inventory([path])
+            self.assertEqual(report['error_count'], 1)
+            bad, good = report['records']
+            self.assertEqual(bad['member_index'], 0)
+            self.assertEqual(bad['errors'], ['directory entry contains data'])
+            self.assertEqual(good['sha256'], hashlib.sha256(b'valid').hexdigest())
+
+    def test_empty_archives_remain_visible(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'empty.zip'
+            for with_directory in (False, True):
+                with zipfile.ZipFile(path, 'w') as archive:
+                    if with_directory:
+                        archive.writestr('folder/', b'')
+                record, = inspector.inspect_file(path)
+                self.assertEqual(record['source'], str(path))
+                self.assertEqual(record['kind'], 'empty_archive')
+                self.assertEqual(record['errors'], [])
+
+    def test_media_suffix_requires_a_basename(self):
+        data = bytes(573440)
+        for name in ('.img', 'folder/.img', r'folder\.img'):
+            self.assertEqual(inspector.inspect_bytes(name, data)['kind'], 'unidentified')
+        for name in ('disk.IMG', '.disk.img'):
+            self.assertEqual(inspector.inspect_bytes(name, data)['kind'], 'raw_disk_candidate')
 
     def test_archive_limits_are_checked_before_decompression(self):
         with tempfile.TemporaryDirectory() as directory:

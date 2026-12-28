@@ -35,6 +35,12 @@ an input for use solely by the process exit code.
 
 ## Archive and resource handling
 
+Drive-qualified ZIP names (including C:relative.bin) and directory entries
+with payloads produce per-member errors. Ordinary directories are skipped.
+Archives with no files and no errors emit one empty_archive record with
+no_files evidence and no hashes. Media extensions require a basename, so
+a file named .img alone is unidentified.
+
 Direct files are limited to 8 MiB. ZIPs are limited to 64 MiB compressed and
 expanded metadata total, 512 members, and 8 MiB per member. Limits are checked
 before member decompression and reads are capped as a second boundary. Every
