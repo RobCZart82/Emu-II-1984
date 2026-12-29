@@ -221,3 +221,32 @@ for options in (['--max-steps'], ['--other', '3'],
                 *(['--max-steps', value] for value in ('0', '-1', '3x', '1000001', '999999999999'))):
     result = subprocess.run(command + options, input=b'', capture_output=True)
     check(result.returncode == 2 and not result.stdout, result)
+
+# The repeatability check must not publish the first run on a later failure.
+from pathlib import Path
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'tools'))
+import trace_roms
+
+output = io.BytesIO()
+check(trace_roms.run_repeatable(command, pair, output) == 0)
+check(output.getvalue() == run.stdout)
+
+for second, status in [(b'b', 0), (b'aa', 0), (b'', 0), (b'a', 2)]:
+    outputs = iter([(b'a', 0), (second, status)])
+
+    def simulate(cmd, *, input, stdout, timeout):
+        data, code = next(outputs)
+        stdout.write(b'x' * 65536 + data)
+        return subprocess.CompletedProcess(cmd, code)
+
+    output = io.BytesIO()
+    with patch.object(trace_roms.subprocess, 'run', simulate):
+        try:
+            result = trace_roms.run_repeatable(command, pair, output)
+        except ValueError as error:
+            check(not status and str(error) == 'ROM traces differ')
+        else:
+            check(status and result == status)
+    check(not output.getvalue())

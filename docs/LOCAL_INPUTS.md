@@ -144,8 +144,21 @@ Pass `--max-steps N` to the wrapper or native runner to set a limit
 of 1–1,000,000 steps per CPU. The default is 256. The wrapper retains its
 10-second timeout, so use local CSV redirection for long runs.
 
-Repeat the wrapper command above twice with `--max-steps 65536` and
-different output filenames. Compare complete CSV files byte for byte.
+Use two independent runner processes with the same verified pair.
+Supply extracted local files. The wrapper does not need the original ZIP
+or specific archive member names.
+
+```sh
+python3 tools/trace_roms.py --runner build/z80_rom_trace \
+  --main-rom user-data/main.bin --scanner-rom user-data/scanner.bin \
+  --max-steps 65536 --verify-repeat > user-data/repeat.csv
+```
+
+Each process has a ten-second timeout. The wrapper uses temporary files
+and emits one CSV only after two successful, nonempty, byte-identical
+runs. Use a fresh output name because shell redirection truncates an
+existing file before the check. A match proves repeatability only.
+
 At db0dd4c, Main 2.3 / Scanner 3.1 produced identical runs.
 
 | CPU | Step | PC before (hex) | T-states | Output port (hex) | Event |
@@ -163,3 +176,24 @@ Repeating the same extended run twice after panel support produced identical
 CSV files. Main was unchanged. Scanner completed FFB0 at step 1409 and
 stopped at step 1432, PC 0580, T-state 22203, port 7DEC (hex PC and port),
 with `unmodelled_ctc_timing`.
+
+## Scanner startup history
+
+Main 2.3 and Scanner 3.1 were probed independently. Each row describes
+the first stop at that stage. Step counts include prefix rows. A step
+limit is a measurement cutoff, not a device access.
+
+| Stage | Scanner step | Stop (hex port or budget) |
+| --- | ---: | --- |
+| Initial trace | 48 | F0EC, CTC |
+| CTC programming | 50 | F8DD, PIO |
+| PIO programming | 76 | 3BBE, later identified as LCD enable |
+| LCD function set | 110 | 0CBE, display control |
+| LCD display control | 129 | 2ABF, character data |
+| LCD character memory | 256 | Default budget |
+| Extended run | 1409 | FFB0, panel register |
+| Panel outputs | 1432 | 7DEC, CTC timing |
+
+Main reached the default budget at step 256. Both extended measurements
+stopped at step 2063 on CA06. For circuit evidence see [scanner I/O](SCANNER_IO.md),
+[LCD programming](LCD_FUNCTION_PROGRAMMING.md) and [CTC programming](CTC_PROGRAMMING.md).

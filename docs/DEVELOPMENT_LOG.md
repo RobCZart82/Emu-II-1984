@@ -1,5 +1,13 @@
 # Development log
 
+## DEV-0017 — 2026-12-29 — Reproducible local measurements
+
+Added `--verify-repeat` to the verified ROM wrapper and consolidated the
+[scanner milestones](LOCAL_INPUTS.md#scanner-startup-history). The 65,536-step
+check reproduced the archived panel run byte for byte. Local Debug and
+Release passed 42/42 each. CI uses synthetic inputs. Private CSV files,
+firmware, drawings and machine-specific archive paths remain outside Git.
+
 ## DEV-0016 — 2026-12-25 — Left panel output registers
 
 Traced Q0, Q1 and Q5 to IC1, IC3 and IC2 respectively. Added independent
