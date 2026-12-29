@@ -1,5 +1,9 @@
 # LCD function programming boundary
 
+Current scope includes display control and DDRAM writes. See the
+[panel result](LOCAL_INPUTS.md#panel-result) for subsequent startup progress.
+The trace stops below are historical milestones.
+
 ## Wiring and controller evidence
 
 The local `EmulatorII_Schematics.pdf` identified in SCANNER_IO.md includes
@@ -26,7 +30,7 @@ installed controller and oscillator have not been measured or identified.
 `LcdFunctionProgramming` models function-set, display-control and character-memory writes. Display control (08–0F)
 retains D/C/B in bits 2/1/0 through display_control(), without changing bus width
 or the function record. The same nominal 148-tick execution guard applies.
-There is no rendered cursor, blink or display yet. It In 8-bit mode a
+There is no rendered cursor, blink or display yet. In 8-bit mode a
 whole byte is decoded. In 4-bit mode the upper nibble of two consecutive
 control writes forms a command; lower bus bits are ignored. Bus-width changes
 apply only when the command is complete. Raw function bits are retained;
@@ -68,8 +72,7 @@ Scanner step 76 now completes at PC 073A and T-state 1101. It reaches step
 110, PC 0738, T-state 1454, output 0CBE, and stops with
 `unmodelled_lcd_command` (byte 0C). Main remains at step 256, PC 000D.
 This advances initialization; it does not establish cold boot, display text
-or audio. Next implement display control and the remaining LCD commands,
-then validate the power-up/timing assumptions against hardware evidence.
+or audio. Power-up and timing assumptions still require hardware validation.
 
 ## Display-control extension
 

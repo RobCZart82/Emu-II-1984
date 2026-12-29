@@ -36,7 +36,7 @@ def inspect_bytes(name, data):
     if reference and len(data) == reference[2]:
         result.update(kind=reference[0], version=reference[1], evidence='reference_hash_match')
         return result
-    ext = Path(name).suffix.lower()
+    ext = PurePosixPath(str(name).replace('\\', '/')).suffix.lower()
     sizes = {'.e2o': (72704, 'os_candidate'), '.eii': (485887, 'bank_candidate'),
              '.img': (573440, 'raw_disk_candidate'), '.emuiifd': (573440, 'raw_disk_candidate')}
     if ext in sizes:
@@ -107,15 +107,17 @@ def inspect_file(path):
                 if len(members) > MAX_MEMBERS or sum(m.file_size for m in members) > MAX_ARCHIVE:
                     raise ValueError('archive exceeds member count or expanded size limit')
                 for index, member in enumerate(members):
-                    if member.is_dir():
-                        continue
                     record = {'source': source, 'member': member.filename, 'member_index': index}
                     try:
                         member_path = PurePosixPath(member.filename.replace('\\', '/'))
                         mode = member.external_attr >> 16
-                        if (member_path.is_absolute() or PureWindowsPath(member.filename).is_absolute()
+                        if (member_path.is_absolute() or PureWindowsPath(member.filename).drive
                                 or '..' in member_path.parts or stat.S_ISLNK(mode)):
                             raise ValueError('unsafe archive member path/type')
+                        if member.is_dir():
+                            if member.file_size:
+                                raise ValueError('directory entry contains data')
+                            continue
                         if member.file_size > MAX_FILE:
                             raise ValueError('archive member exceeds size limit')
                         # Read even non-media entries: CRC validation and a complete hash inventory.
@@ -126,6 +128,9 @@ def inspect_file(path):
                             NotImplementedError, zlib.error, lzma.LZMAError) as error:
                         record['errors'] = [str(error)]
                     records.append(record)
+                if not records:
+                    records.append({'source': source, 'kind': 'empty_archive',
+                                    'evidence': 'no_files', 'errors': []})
         else:
             with path.open('rb') as stream:
                 records.append({'source': source, **inspect_bytes(path.name, read_limited(stream, MAX_FILE))})

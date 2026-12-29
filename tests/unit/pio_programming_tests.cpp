@@ -150,3 +150,19 @@ TEST_CASE("PIO B rejects every mode-2 command without changing programming state
         REQUIRE(pio.port(1).mask == command);
     }
 }
+
+TEST_CASE("PIO reset cancels a pending direction byte on either port") {
+    using Result = emu::PioProgramming::Result;
+    for (unsigned index = 0; index < 2; ++index) {
+        emu::PioProgramming pio;
+        REQUIRE(pio.write_control(index, 0xfa) == Result::accepted);
+        REQUIRE(pio.write_control(index, 0xcf) == Result::requires_io);
+        REQUIRE(pio.port(index).expects_direction);
+        pio.reset();
+        REQUIRE(pio.port(index).vector == 0xfa);
+        REQUIRE_FALSE(pio.port(index).expects_direction);
+        REQUIRE(pio.write_control(index, 0xf8) == Result::accepted);
+        REQUIRE(pio.port(index).vector == 0xf8);
+        REQUIRE_FALSE(pio.port(index).direction.has_value());
+    }
+}
